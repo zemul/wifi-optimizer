@@ -58,3 +58,7 @@ One real troubleshooting run (MacBook + Xiaomi router, 5GHz): the router's "auto
 - Changing wireless settings can briefly drop your connection or knock 2.4GHz-only smart-home devices offline. Do it at a convenient time and note your original settings.
 - On campus or company networks, follow that network's rules.
 - Provided "as is" under the MIT License, without liability for any consequences of use.
+
+---
+
+If this saved you some debugging time, you can optionally [buy me a coffee on Ko-fi](https://ko-fi.com/zemul).
