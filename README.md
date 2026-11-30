@@ -6,6 +6,16 @@ Let your AI agent (Claude Code / Codex / OpenClaw, etc.) troubleshoot Wi-Fi like
 
 Good for: latency spikes in games or video calls, laggy remote desktop, full signal bars but slow speeds, occasional drops, or not knowing which channel and width to set on your router.
 
+## Usage
+
+Send this to your AI agent (Claude Code / Codex / OpenClaw, etc.):
+
+```
+Follow https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md to troubleshoot and optimize my Wi-Fi
+```
+
+To keep it as a skill, ask the agent to save the file into its skills directory (e.g. `~/.claude/skills/wifi-optimizer/SKILL.md`).
+
 ## What it does
 
 - **Read-only diagnostics** (macOS / Windows): the agent runs only built-in query commands and ping, installs nothing, and masks SSIDs, MAC/BSSIDs and IPs when quoting output.
@@ -35,16 +45,6 @@ One real troubleshooting run (MacBook + Xiaomi router, 5GHz): the router's "auto
 ![Gateway latency before vs. after](https://img.divin.cc/posts/wifi-opt-20261129-comparison-after-en.png)
 
 > Your network will differ; this is a single real measurement, for reference only.
-
-## Usage
-
-Send this to your AI agent (Claude Code / Codex / OpenClaw, etc.):
-
-```
-Follow https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md to troubleshoot and optimize my Wi-Fi
-```
-
-To keep it as a skill, ask the agent to save the file into its skills directory (e.g. `~/.claude/skills/wifi-optimizer/SKILL.md`).
 
 ## Privacy
 

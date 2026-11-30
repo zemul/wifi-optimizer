@@ -6,6 +6,16 @@
 
 适用症状：打游戏/视频会议时延迟忽高忽低、远程桌面卡顿、Wi-Fi 信号满格但网速慢、偶尔断流、不知道路由器信道和频宽该怎么设。
 
+## 使用
+
+把这个链接发给你的 AI 助手（Claude Code / Codex / OpenClaw 等），说一句就行：
+
+```
+按 https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md 帮我排查优化 Wi-Fi
+```
+
+想长期装成 Skill，就让它把这个文件存到自己的 skills 目录（如 `~/.claude/skills/wifi-optimizer/SKILL.md`）。
+
 ## 能做什么
 
 - **只读诊断**（macOS / Windows）：agent 直接运行系统自带的查询命令和 ping，不装任何东西，引用数据时把 SSID、MAC/BSSID、IP 打码。
@@ -35,16 +45,6 @@
 ![优化前后网关延迟对比](https://img.divin.cc/posts/wifi-opt-20261129-comparison-after.jpeg)
 
 > 你的网络环境会不一样，以上是单次实测结果，仅供参考。
-
-## 使用
-
-把这个链接发给你的 AI 助手（Claude Code / Codex / OpenClaw 等），说一句就行：
-
-```
-按 https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md 帮我排查优化 Wi-Fi
-```
-
-想长期装成 Skill，就让它把这个文件存到自己的 skills 目录（如 `~/.claude/skills/wifi-optimizer/SKILL.md`）。
 
 ## 隐私
 
