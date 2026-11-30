@@ -23,6 +23,19 @@ description: Deep Wi-Fi troubleshooting and optimization for macOS and Windows. 
 - 是否开着 VPN / 代理 / 加速器；
 - 有没有路由器管理权限（自己家 / 合租 / 校园网 / 公司网）。
 
+### 第 1.5 步：确认已连上要排查的 Wi-Fi（先做，没连上就停）
+
+诊断必须在「连着有问题的那个 Wi-Fi」时进行，否则数据全是错的。先检查：
+
+- **macOS**：`system_profiler SPAirPortDataType` 里有 `Current Network Information`，说明已连接；再用 `route -n get default` 看默认路由的 `interface` 是不是 Wi-Fi 网卡（通常是 `en0`）。
+- **Windows**：`netsh wlan show interfaces` 里的 `State` 要是 `connected`；再用 `Get-NetRoute -DestinationPrefix 0.0.0.0/0` 看默认路由是不是走 WLAN 网卡。
+
+遇到下面几种情况先处理，再继续：
+
+- **没连 Wi-Fi，或连的不是出问题的网络**（比如连的手机热点、访客网络）：请用户先连上出问题的那个 Wi-Fi，并在平时出问题的位置测。
+- **同时插着网线**：默认路由会走有线，测出来的不是 Wi-Fi。请用户先拔掉网线，或者明确告诉用户这次测的是哪条路。
+- **开着 VPN / 加速器**：先如实记录，不要擅自关掉。第 2 步会分别看网关和上层的情况。
+
 ### 第 2 步：只读诊断
 
 直接在用户的终端里运行下面的只读命令（都是查询类命令和 ping，不需要 sudo / 管理员）。`<网关>` 先用路由表查出来（macOS：`route -n get default`；Windows：`ipconfig` 里的默认网关）。网关屏蔽 ICMP 时，换成同网段另一台常在线的设备。
