@@ -15,23 +15,26 @@ Good for: latency spikes in games or video calls, laggy remote desktop, full sig
 - **Works without router access** (campus, shared flat, office): gives fallbacks you can apply on your own machine.
 - **Before/after comparison**: after a change, retest with the same commands and fill in a before/after table.
 
-## Example results
+## Real-world result
 
-> ⚠️ The numbers below are **illustrative sample data** to show how to read the report, not real measurements. Your network will differ.
+One real troubleshooting run (MacBook + Xiaomi router, 5GHz): the router's "auto" mode picked channel 48 at 160MHz, colliding with a strong -52 dBm 160MHz neighbor, while macOS AWDL periodically hopped to channel 149. Gateway ping showed a 50–92 ms spike roughly every 0.5s. After pinning the router to **channel 149 · 80MHz**, a like-for-like retest (40 gateway pings × 0.1s):
 
-Scenario: MacBook on 5GHz; the router's "auto channel" picked channel 52 at 160MHz, with three 160MHz neighbors nearby; the client card only supports 80MHz; AirDrop is on. After switching to channel 149 at 80MHz manually and turning AirDrop off temporarily, retest (gateway 192.168.x.1, `ping -c 40 -i 0.1`):
+| Metric | Before (auto 48 · 160MHz) | After (fixed 149 · 80MHz) | Change |
+|---|---|---|---|
+| Gateway ping avg | 22.62 ms | 2.77 ms | ↓ 87.8% |
+| Gateway ping max | 92.47 ms | 4.02 ms | ↓ 95.7% |
+| Jitter (stddev) | 31.26 ms | 0.50 ms | ↓ 98.4% |
+| Noise / SNR | -87 dBm / SNR 30 dB | -92 dBm / SNR 38 dB | SNR +8 dB |
 
-| Metric | Before (sample) | After (sample) |
-|---|---|---|
-| Channel / width | 52 (DFS) / 160MHz | 149 / 80MHz |
-| Gateway ping avg | 11.4 ms | 3.1 ms |
-| Gateway ping max | 212.4 ms | 9.6 ms |
-| Gateway ping stddev | 33.9 ms | 1.4 ms |
-| Spikes >30ms | 4 / 40 | 0 / 40 |
-| Packet loss | 2.5% | 0% |
-| 1472B don't-fragment ping | 10% loss, max 180 ms | 0% loss, max 11 ms |
+**Before: spectrum conflict and periodic latency spikes** (screenshots are in Chinese)
 
-An 11ms average looks fine, but the 212ms max and 34ms stddev are what you feel as lag; after the fix the long tail is basically gone.
+![Before: 5GHz spectrum usage and gateway latency spikes](https://img.divin.cc/posts/wifi-opt-20261129-spectrum-before.jpeg)
+
+**Before vs. after**
+
+![Gateway latency before vs. after](https://img.divin.cc/posts/wifi-opt-20261129-comparison-after.jpeg)
+
+> Your network will differ; this is a single real measurement, for reference only.
 
 ## Usage
 
