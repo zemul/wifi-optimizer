@@ -25,39 +25,35 @@ description: Deep Wi-Fi troubleshooting and optimization for macOS and Windows. 
 
 ### 第 2 步：只读诊断
 
-优先运行本 Skill 自带脚本（位于本 Skill 目录下的 `scripts/`），它会一次性采集下面所有数据并输出 Markdown 报告（默认打码）：
-
-- macOS：`bash scripts/diagnose_macos.sh -o before.md`
-- Windows：`powershell -ExecutionPolicy Bypass -File scripts\diagnose_windows.ps1 -OutFile before.md`
-
-常用参数：`-g/-Gateway <IP>` 指定测量目标（网关屏蔽 ICMP 时用同网段其它设备），`-n/-Count <次数>`，`--no-redact/-NoRedact` 关闭打码（只在本机分析时用）。
-
-脚本跑不了时，手动执行以下只读命令。
+直接在用户的终端里运行下面的只读命令（都是查询类命令和 ping，不需要 sudo / 管理员）。`<网关>` 先用路由表查出来（macOS：`route -n get default`；Windows：`ipconfig` 里的默认网关）。网关屏蔽 ICMP 时，换成同网段另一台常在线的设备。
 
 **macOS**
 
-| 目的 | 命令 |
-|---|---|
-| 机型 / 芯片 | `system_profiler SPHardwareDataType`（只看 Model / Chip，不要外发序列号和 UUID） |
-| 当前连接与周边 | `system_profiler SPAirPortDataType`：PHY Mode、Channel（含频段和频宽）、Country Code、Signal / Noise（算 SNR）、Transmit Rate、MCS Index；「Other Local Wi-Fi Networks」是周边邻居的频谱 |
-| 网卡能力 | 同上的 Supported PHY Modes / Supported Channels（有无 6GHz）；最高频宽按机型和网卡官方规格查 |
-| AWDL | `ifconfig awdl0`、`ifconfig llw0`（status: active 表示 AirDrop / 接力 / 隔空播放在工作） |
-| 网关 | `route -n get default`、`ipconfig getoption en0 router` |
-| 高频网关 ping | `ping -c 40 -i 0.1 <gw>` |
-| 不分片大包 | `ping -c 10 -D -s 1472 -i 0.2 <gw>` |
-| 路由 / 代理 / DNS | `netstat -rn`、`ifconfig`（看 utun*）、`scutil --dns`、`scutil --proxy` |
+```bash
+system_profiler SPHardwareDataType      # 机型 / 芯片（只看 Model、Chip，不要外发序列号和 UUID）
+system_profiler SPAirPortDataType       # PHY Mode、Channel（频段+频宽）、Country Code、Signal/Noise、Transmit Rate、MCS；Supported Channels；Other Local Wi-Fi Networks = 周边频谱
+ifconfig awdl0                          # status: active 表示 AirDrop / 接力 / 隔空播放在工作
+ifconfig llw0
+ping -c 40 -i 0.1 <网关>                 # 高频网关 ping：看 max、stddev、尖峰 icmp_seq
+ping -c 10 -D -s 1472 -i 0.2 <网关>      # 1472B 不分片大包
+netstat -rn                             # 默认路由是否走 utun*（VPN / TUN 代理）
+scutil --dns                            # DNS 是否被代理接管
+```
 
-**Windows**
+**Windows（PowerShell）**
 
-| 目的 | 命令 |
-|---|---|
-| 当前连接 | `netsh wlan show interfaces`（无线电类型、频段、信道、信号、收发速率） |
-| 周边 BSSID | `netsh wlan show networks mode=bssid`（Win11 新版可能要开定位权限） |
-| 驱动能力 | `netsh wlan show drivers`（支持的无线电类型） |
-| 网卡规格 | `Get-NetAdapter -Physical`、`Get-NetAdapterAdvancedProperty -Name "WLAN"`（频宽、首选频段、漫游积极性、无线模式） |
-| 高频 ping | 脚本用 .NET Ping 每 100ms 一次；手动可用 `ping -n 40 <gw>`（间隔 1s，尖峰会被稀释） |
-| 不分片大包 | `ping -n 10 -f -l 1472 <gw>` |
-| 路由 / DNS / 代理 | `route print -4`、`Get-NetRoute -DestinationPrefix 0.0.0.0/0`、`Get-DnsClientServerAddress`、`netsh winhttp show proxy` |
+```powershell
+netsh wlan show interfaces              # 无线电类型、频段、信道、信号、收发速率
+netsh wlan show networks mode=bssid     # 周边 BSSID 与信道（Win11 新版可能要开定位权限）
+netsh wlan show drivers                 # 支持的无线电类型
+Get-NetAdapter -Physical                # 网卡型号与链路速率
+ping -n 40 <网关>                        # 间隔 1s，尖峰会被稀释，必要时多跑几轮
+ping -n 10 -f -l 1472 <网关>             # 1472B 不分片大包
+```
+
+需要更多信息时再补充只读命令：`scutil --proxy`、`route print -4`、`Get-DnsClientServerAddress`、`Get-NetAdapterAdvancedProperty -Name "WLAN"`（频宽、首选频段、漫游积极性）。
+
+**隐私：** 输出里含真实 SSID、MAC/BSSID、IP。你在回复中引用时一律打码（SSID → `<SSID-1>`，MAC → `xx:xx:xx:xx:xx:xx`，网关 → 192.168.x.1），并提醒用户：**分享或贴到公开场合前，先把 MAC 和 SSID 打码。**
 
 ### 第 3 步：读数据（判断标准是经验值，不是硬阈值）
 
@@ -109,13 +105,22 @@ description: Deep Wi-Fi troubleshooting and optimization for macOS and Windows. 
 
 ### 第 6 步：同口径复测
 
-改动后用**同一个脚本、同样参数、同一位置**再跑一次，得到 `after.md`，然后：
+同口径 = 同一台设备、同一位置（别挪动）、同样的命令和次数、相近时段。改动后把第 2 步的命令原样再跑一遍，填下表。没改善就回滚，换下一个假设，不要叠加多个改动。表内不要填真实 SSID / MAC / IP，网关统一写 192.168.x.1。
 
-```bash
-bash scripts/compare.sh before.md after.md
-```
+| 项目 | 测法 | 优化前 | 优化后 | 结论 |
+|---|---|---|---|---|
+| 信道 / 频宽 | 系统信息 / netsh | | | |
+| PHY / 速率 | 系统信息 / netsh | | | |
+| RSSI / 噪声 / SNR | 系统信息 | | | |
+| 网关 ping avg | 40 次，0.1s 间隔 | | | |
+| 网关 ping max | 同上 | | | |
+| 网关 ping stddev | 同上 | | | |
+| >30ms 尖峰次数 | 同上 | | | |
+| 丢包 | 同上 | | | |
+| 1472B 不分片大包 | 10 次，0.2s 间隔 | | | |
+| 外网（可选） | 例如 ping 一个公共 DNS / 测速站 | | | |
 
-没有脚本时，填写 `scripts/retest_template.md`。没改善就回滚，换下一个假设，不要叠加多个改动。
+同时写清**本次改动**（逐条，便于回滚）和**回滚方法**。
 
 ## 输出格式
 
