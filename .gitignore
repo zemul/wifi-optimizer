@@ -1,8 +1,0 @@
-dist/
-.DS_Store
-*.swp
-# 本地生成的诊断报告（含真实网络数据，不要提交）
-before.md
-after.md
-wifi-report*.md
-report*.md
