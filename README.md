@@ -26,13 +26,13 @@ One real troubleshooting run (MacBook + Xiaomi router, 5GHz): the router's "auto
 | Jitter (stddev) | 31.26 ms | 0.50 ms | ↓ 98.4% |
 | Noise / SNR | -87 dBm / SNR 30 dB | -92 dBm / SNR 38 dB | SNR +8 dB |
 
-**Before: spectrum conflict and periodic latency spikes** (screenshots are in Chinese)
+**Before: spectrum conflict and periodic latency spikes**
 
-![Before: 5GHz spectrum usage and gateway latency spikes](https://img.divin.cc/posts/wifi-opt-20261129-spectrum-before.jpeg)
+![Before: 5GHz spectrum usage and gateway latency spikes](https://img.divin.cc/posts/wifi-opt-20261129-spectrum-before-en.png)
 
 **Before vs. after**
 
-![Gateway latency before vs. after](https://img.divin.cc/posts/wifi-opt-20261129-comparison-after.jpeg)
+![Gateway latency before vs. after](https://img.divin.cc/posts/wifi-opt-20261129-comparison-after-en.png)
 
 > Your network will differ; this is a single real measurement, for reference only.
 
