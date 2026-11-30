@@ -11,7 +11,7 @@ Good for: latency spikes in games or video calls, laggy remote desktop, full sig
 - **Read-only diagnostics** (macOS / Windows): the agent runs only built-in query commands and ping, installs nothing, and masks SSIDs, MAC/BSSIDs and IPs when quoting output.
 - **Segment by segment**: test the wireless last hop (device ↔ gateway) first, then broadband, VPN/TUN proxies and DNS, instead of guessing at everything at once.
 - **Tail latency first**: focus on gateway ping max, stddev, p95 and spike count, not the average.
-- **Cross-checks common root causes**: neighbors using 160MHz on channels 36-64, DFS radar channels, a router in "auto" mode that keeps 160MHz and skips the clean channel 149, a client card limited to 80MHz, off-channel hopping from AirDrop / Windows Nearby Sharing / Android Quick Share / screen casting and similar features causing a spike roughly every 0.5s (not just Apple), VPN/TUN taking over routes, and more.
+- **Cross-checks common root causes**: off-channel hopping from AirDrop / Windows Nearby Sharing / Android Quick Share / screen casting and similar features causing a spike roughly every 0.5s (not just Apple), neighbors using 160MHz on channels 36-64, DFS radar channels, a router in "auto" mode that keeps 160MHz and skips the clean channel 149, a client card limited to 80MHz, VPN/TUN taking over routes, and more.
 - **Works without router access** (campus, shared flat, office): gives fallbacks you can apply on your own machine.
 - **Before/after comparison**: after a change, retest with the same commands and fill in a before/after table.
 
