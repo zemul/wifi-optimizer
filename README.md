@@ -1,63 +1,57 @@
-# wifi-optimizer · Wi-Fi 深度排查与优化 Skill
+# wifi-optimizer · Deep Wi-Fi Troubleshooting Skill
 
-让 AI 助手（Claude Code / Codex / OpenClaw 等）像网络工程师一样排查 Wi-Fi：**先只读采集数据，再定位根因，最后用最小改动优化，并用同口径复测证明效果。**
+English | [简体中文](README.zh-CN.md)
 
-适用症状：打游戏/视频会议时延迟忽高忽低、远程桌面卡顿、Wi-Fi 信号满格但网速慢、偶尔断流、不知道路由器信道和频宽该怎么设。
+Let your AI agent (Claude Code / Codex / OpenClaw, etc.) troubleshoot Wi-Fi like a network engineer: **collect data read-only first, then pin down the root cause, then fix it with the smallest change, and prove the result with a like-for-like retest.**
 
-## 能做什么
+Good for: latency spikes in games or video calls, laggy remote desktop, full signal bars but slow speeds, occasional drops, or not knowing which channel and width to set on your router.
 
-- **只读诊断**（macOS / Windows）：agent 直接运行系统自带的查询命令和 ping，不装任何东西，引用数据时把 SSID、MAC/BSSID、IP 打码。
-- **分段排查**：先测「设备 ↔ 网关」这一段无线最后一跳，再看宽带、VPN/TUN 代理、DNS，不混在一起猜。
-- **看长尾**：重点看网关 ping 的 max、stddev、p95 和尖峰次数，而不是平均值。
-- **交叉定位常见根因**：周边 160MHz 邻居占用 36-64 信道、DFS 雷达信道、路由器「自动」模式为保 160MHz 避开了干净的 149 信道、终端网卡只支持 80MHz、macOS AWDL 离频带来约 0.5s 一次的周期尖峰、VPN/TUN 接管路由等。
-- **没有路由器权限也能优化**（校园网、合租、公司）：给出本机能做的兜底方案。
-- **复测对比**：改动后用同样的命令复测，填优化前后对比表。
+## What it does
 
-## 效果示例
+- **Read-only diagnostics** (macOS / Windows): the agent runs only built-in query commands and ping, installs nothing, and masks SSIDs, MAC/BSSIDs and IPs when quoting output.
+- **Segment by segment**: test the wireless last hop (device ↔ gateway) first, then broadband, VPN/TUN proxies and DNS, instead of guessing at everything at once.
+- **Tail latency first**: focus on gateway ping max, stddev, p95 and spike count, not the average.
+- **Cross-checks common root causes**: neighbors using 160MHz on channels 36-64, DFS radar channels, a router in "auto" mode that keeps 160MHz and skips the clean channel 149, a client card limited to 80MHz, macOS AWDL off-channel hopping causing a spike roughly every 0.5s, VPN/TUN taking over routes, and more.
+- **Works without router access** (campus, shared flat, office): gives fallbacks you can apply on your own machine.
+- **Before/after comparison**: after a change, retest with the same commands and fill in a before/after table.
 
-> ⚠️ 以下是**示意数据**，用于说明报告的读法，不是真实测量结果。你的网络会不一样。
+## Example results
 
-场景：MacBook，5GHz，路由器「自动信道」选了 52 信道 160MHz，周边有 3 个 160MHz 邻居；网卡最高只支持 80MHz；AirDrop 开着。改为手动 149 信道 + 80MHz，并临时关闭 AirDrop 后复测（网关 192.168.x.1，`ping -c 40 -i 0.1`）：
+> ⚠️ The numbers below are **illustrative sample data** to show how to read the report, not real measurements. Your network will differ.
 
-| 指标 | 优化前（示例） | 优化后（示例） |
+Scenario: MacBook on 5GHz; the router's "auto channel" picked channel 52 at 160MHz, with three 160MHz neighbors nearby; the client card only supports 80MHz; AirDrop is on. After switching to channel 149 at 80MHz manually and turning AirDrop off temporarily, retest (gateway 192.168.x.1, `ping -c 40 -i 0.1`):
+
+| Metric | Before (sample) | After (sample) |
 |---|---|---|
-| 信道 / 频宽 | 52 (DFS) / 160MHz | 149 / 80MHz |
-| 网关 ping avg | 11.4 ms | 3.1 ms |
-| 网关 ping max | 212.4 ms | 9.6 ms |
-| 网关 ping stddev | 33.9 ms | 1.4 ms |
-| >30ms 尖峰次数 | 4 / 40 | 0 / 40 |
-| 丢包 | 2.5% | 0% |
-| 1472B 不分片大包 | 丢包 10%，max 180 ms | 丢包 0%，max 11 ms |
+| Channel / width | 52 (DFS) / 160MHz | 149 / 80MHz |
+| Gateway ping avg | 11.4 ms | 3.1 ms |
+| Gateway ping max | 212.4 ms | 9.6 ms |
+| Gateway ping stddev | 33.9 ms | 1.4 ms |
+| Spikes >30ms | 4 / 40 | 0 / 40 |
+| Packet loss | 2.5% | 0% |
+| 1472B don't-fragment ping | 10% loss, max 180 ms | 0% loss, max 11 ms |
 
-优化前 avg 11ms 看起来还能接受，但 max 212ms、stddev 34ms 才是「卡」的来源；优化后长尾基本消失。
+An 11ms average looks fine, but the 212ms max and 34ms stddev are what you feel as lag; after the fix the long tail is basically gone.
 
-## 使用
+## Usage
 
-把这个链接发给你的 AI 助手（Claude Code / Codex / OpenClaw 等），说一句就行：
+Send this to your AI agent (Claude Code / Codex / OpenClaw, etc.):
 
 ```
-按 https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md 帮我排查优化 Wi-Fi
+Follow https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md to troubleshoot and optimize my Wi-Fi
 ```
 
-想长期装成 Skill，就让它把这个文件存到自己的 skills 目录（如 `~/.claude/skills/wifi-optimizer/SKILL.md`）。
+To keep it as a skill, ask the agent to save the file into its skills directory (e.g. `~/.claude/skills/wifi-optimizer/SKILL.md`).
 
-## 隐私
+## Privacy
 
-- 诊断输出里含真实 SSID、MAC/BSSID、IP。Skill 要求 AI 引用时打码（SSID → `<SSID-n>`，MAC → `xx:xx:xx:xx:xx:xx`，网关 → 192.168.x.1）。
-- **分享或贴到公开场合前，请自己再检查一遍，把 MAC 和 SSID 打码。**
+- Diagnostic output contains real SSIDs, MAC/BSSIDs and IPs. The skill tells the agent to mask them when quoting (SSID → `<SSID-n>`, MAC → `xx:xx:xx:xx:xx:xx`, gateway → 192.168.x.1).
+- **Before sharing anything publicly, check it again yourself and mask MACs and SSIDs.**
 
-## 免责声明
+## Disclaimer
 
-- 诊断**只读**：只运行查询类命令和 ping，不修改系统、网卡或路由器配置。
-- Skill 要求 AI 在任何改动（改路由器设置、改网卡属性、`sudo ifconfig awdl0 down` 等）之前**先说明影响和回滚方法，并取得你的明确同意**；涉及 sudo 或路由器后台的操作建议你自己执行。
-- 改无线设置可能导致短暂断网，或让只支持 2.4GHz 的智能家居设备掉线。请在可接受的时间操作，并记下原设置。
-- 校园网、公司网请遵守所在网络的管理规定。
-- 本项目按 MIT 许可证「按原样」提供，不对使用后果承担责任。
-
-## English (short)
-
-**wifi-optimizer** is an agent skill for deep Wi-Fi troubleshooting on macOS and Windows. It has the agent run built-in read-only commands (channel, width, PHY, RSSI/SNR, neighbor spectrum, AWDL, high-rate gateway ping, DF large-packet ping, routes/VPN/DNS), separates the wireless last hop from upstream issues, focuses on tail latency (max/stddev) rather than averages, proposes minimal changes with rollback steps, and only applies changes after explicit user confirmation. Redact SSIDs and MACs before sharing any output.
-
-Usage: give your agent this link and ask it to follow it: https://raw.githubusercontent.com/zemul/wifi-optimizer/main/SKILL.md
-
-License: MIT.
+- Diagnostics are **read-only**: only query commands and ping; no system, adapter or router settings are changed.
+- Before any change (router settings, adapter properties, `sudo ifconfig awdl0 down`, etc.) the skill requires the agent to **explain the impact and how to roll back, and get your explicit consent**; we suggest you run anything needing sudo or the router admin page yourself.
+- Changing wireless settings can briefly drop your connection or knock 2.4GHz-only smart-home devices offline. Do it at a convenient time and note your original settings.
+- On campus or company networks, follow that network's rules.
+- Provided "as is" under the MIT License, without liability for any consequences of use.
